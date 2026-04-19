@@ -1,0 +1,666 @@
+/* ===== Lion Digital — Retro 8-bit OS ===== */
+
+:root {
+  --cream: #F4EEDC;
+  --cream-deep: #EADFC3;
+  --paper: #FBF7EC;
+  --ink: #1A1A1A;
+  --ink-soft: #2B2B2B;
+  --accent: #E85D2F;
+  --accent-deep: #B8441F;
+  --yellow: #F5C518;
+  --green: #4A7C2E;
+  --red: #C2281F;
+  --blue: #3A5BA0;
+  --shadow: rgba(26, 26, 26, 0.9);
+  --scanline: rgba(26, 26, 26, 0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: none;
+  font-smoothing: none;
+  image-rendering: pixelated;
+}
+
+body {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 3px,
+      var(--scanline) 3px,
+      var(--scanline) 4px
+    );
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background dither pattern */
+.dither-bg {
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(var(--ink) 1px, transparent 1px),
+    radial-gradient(var(--ink) 1px, transparent 1px);
+  background-size: 8px 8px;
+  background-position: 0 0, 4px 4px;
+  opacity: 0.08;
+}
+
+/* Pixel font for headings */
+.pixel, h1, h2, h3 {
+  font-family: 'Press Start 2P', monospace;
+  font-weight: normal;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* Terminal/mono font helpers */
+.mono { font-family: 'VT323', monospace; font-size: 20px; line-height: 1.4; }
+.tiny { font-family: 'Press Start 2P', monospace; font-size: 8px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.6; }
+.small { font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 1px; line-height: 1.5; }
+
+/* ===== Window Chrome ===== */
+.window {
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+  position: relative;
+}
+
+.window.shadow-lg {
+  box-shadow: 10px 10px 0 var(--ink);
+}
+
+.window-title {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  border-bottom: 3px solid var(--ink);
+  position: relative;
+}
+
+.window-title.striped {
+  background: repeating-linear-gradient(
+    0deg,
+    var(--ink) 0,
+    var(--ink) 2px,
+    var(--paper) 2px,
+    var(--paper) 4px
+  );
+  color: var(--paper);
+}
+
+.window-title.striped .title-text {
+  background: var(--ink);
+  padding: 2px 8px;
+}
+
+.window-dots {
+  display: flex;
+  gap: 4px;
+  margin-right: 8px;
+}
+
+.window-dots span {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--paper);
+  background: transparent;
+  display: block;
+}
+
+.window-dots span.filled { background: var(--paper); }
+
+.window-close {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--paper);
+  background: var(--paper);
+  cursor: pointer;
+  position: relative;
+}
+
+.window-close::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--ink);
+}
+
+.window-body {
+  padding: 20px;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 12px 18px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 80ms, box-shadow 80ms;
+  text-transform: uppercase;
+  image-rendering: pixelated;
+}
+
+.btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.btn-yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:hover {
+  background: var(--ink);
+  color: var(--paper);
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== Pixel borders / boxes ===== */
+.pixel-box {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  padding: 16px;
+}
+
+.pixel-box-accent {
+  border: 3px solid var(--ink);
+  background: var(--accent);
+  color: var(--paper);
+  padding: 16px;
+}
+
+/* ===== Blinking cursor ===== */
+.cursor::after {
+  content: '▮';
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* ===== Marquee ===== */
+.marquee {
+  background: var(--ink);
+  color: var(--yellow);
+  overflow: hidden;
+  white-space: nowrap;
+  border-top: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  padding: 10px 0;
+}
+
+.marquee-track {
+  display: inline-block;
+  animation: marquee 40s linear infinite;
+  padding-right: 100%;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* ===== Tags / Pills ===== */
+.tag {
+  display: inline-block;
+  padding: 5px 9px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tag-accent { background: var(--accent); color: var(--paper); }
+.tag-yellow { background: var(--yellow); }
+.tag-green { background: var(--green); color: var(--paper); }
+.tag-ink { background: var(--ink); color: var(--paper); }
+
+/* ===== Grid backgrounds ===== */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--ink) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  opacity: 0.06;
+}
+
+/* ===== Scanline overlay ===== */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 2px,
+    rgba(26, 26, 26, 0.05) 2px,
+    rgba(26, 26, 26, 0.05) 3px
+  );
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+.crt-flicker {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(232, 93, 47, 0.015);
+  animation: flicker 0.15s infinite;
+  z-index: 9998;
+}
+
+@keyframes flicker {
+  0% { opacity: 0.9; }
+  50% { opacity: 1; }
+  100% { opacity: 0.95; }
+}
+
+/* ===== Nav ===== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--cream);
+  border-bottom: 3px solid var(--ink);
+  padding: 0;
+}
+
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.nav-link {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 8px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.nav-link:hover, .nav-link.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ===== Language pill ===== */
+.lang-switch {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.lang-switch button {
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+  border-right: 2px solid var(--ink);
+}
+
+.lang-switch button:last-child { border-right: none; }
+.lang-switch button.active { background: var(--ink); color: var(--paper); }
+
+/* ===== Container ===== */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== Layout helpers ===== */
+.row { display: flex; gap: 24px; align-items: flex-start; }
+.col { flex: 1; }
+.stack-8 > * + * { margin-top: 8px; }
+.stack-16 > * + * { margin-top: 16px; }
+.stack-24 > * + * { margin-top: 24px; }
+.stack-48 > * + * { margin-top: 48px; }
+
+/* Focus */
+*:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Links in text */
+a.inline {
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
+
+a.inline:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* Table */
+.retro-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.retro-table th, .retro-table td {
+  border: 2px solid var(--ink);
+  padding: 8px 12px;
+  text-align: left;
+}
+
+.retro-table th {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.retro-table tr:nth-child(even) td { background: var(--cream); }
+
+/* Desktop icon */
+.desktop-icon {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 8px;
+  width: 90px;
+  text-align: center;
+}
+
+.desktop-icon:hover .icon-art {
+  background: var(--ink);
+}
+
+.desktop-icon:hover .icon-art > * {
+  filter: invert(1);
+}
+
+.desktop-icon-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--ink);
+  padding: 2px 4px;
+}
+
+.desktop-icon:hover .desktop-icon-label {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Pixel divider */
+.pixel-divider {
+  height: 6px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0,
+    var(--ink) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  border: none;
+  margin: 24px 0;
+}
+
+/* Bar graphs (pixel) */
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 18px;
+  background: var(--cream-deep);
+  border: 2px solid var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--accent);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(0,0,0,0.15) 0,
+    rgba(0,0,0,0.15) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+/* Hide scrollbar in chrome of windows */
+.window-body::-webkit-scrollbar {
+  width: 16px;
+}
+.window-body::-webkit-scrollbar-track {
+  background: var(--cream);
+  border-left: 3px solid var(--ink);
+}
+.window-body::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border: 3px solid var(--ink);
+}
+
+/* Sprite container */
+.sprite {
+  display: inline-block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Loading dots */
+.loading-dots::after {
+  content: '...';
+  display: inline-block;
+  animation: dots 1.5s steps(4, end) infinite;
+  width: 1.5em;
+  text-align: left;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+@keyframes dots {
+  0% { width: 0; }
+  100% { width: 1.5em; }
+}
+
+/* Shakey entrance */
+@keyframes wobble {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: rotate(1deg); }
+}
+
+.wobble { animation: wobble 4s ease-in-out infinite; }
+
+/* Walking lion sprite */
+@keyframes lion-walk {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.walk { animation: lion-walk 0.6s steps(2) infinite; }
+
+/* Twinkle */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.twinkle { animation: twinkle 2s infinite; }
+
+/* Tweaks panel */
+.tweaks-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+  width: 280px;
+  display: none;
+}
+
+.tweaks-panel.open { display: block; }
+
+.tweaks-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 2px dotted var(--ink);
+}
+
+.tweaks-row:last-child { border-bottom: none; }
+
+.swatch-group { display: flex; gap: 4px; }
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch.active {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Toggle */
+.toggle-pill {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.toggle-pill button {
+  background: var(--paper);
+  border: none;
+  padding: 4px 8px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--ink);
+}
+
+.toggle-pill button.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Section title */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.section-title .num {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 6px 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* Card hover */
+.hover-lift {
+  transition: transform 120ms, box-shadow 120ms;
+}
+
+.hover-lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 12px 12px 0 var(--ink);
+}
+
+/* Footer */
+footer {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 48px 0 32px;
+  margin-top: 96px;
+}
+
+footer a { color: var(--paper); text-decoration: none; }
+footer a:hover { color: var(--yellow); }
